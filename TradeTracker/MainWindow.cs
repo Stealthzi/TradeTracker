@@ -43,6 +43,15 @@ public sealed class MainWindow : Window
         };
     }
 
+    /// <summary>Opens the window on the History tab, filtered to one player.</summary>
+    public void ShowPlayer(string name)
+    {
+        search = name ?? string.Empty;
+        jumpToHistory = search.Length > 0;
+        IsOpen = true;
+        BringToFront();
+    }
+
     private sealed record Person(
         string Key, string Name, string World, int Trades, long GilGiven, long GilReceived, int ItemsGiven, int ItemsReceived, DateTimeOffset Last)
     {
@@ -88,6 +97,64 @@ public sealed class MainWindow : Window
             DrawHistory(trades);
             ImGui.EndTabItem();
         }
+
+        using (var tab = ImRaii.TabItem("Shortcuts"))
+        {
+            if (tab)
+                DrawShortcuts();
+        }
+    }
+
+    private void DrawShortcuts()
+    {
+        ImGui.TextWrapped("Hold Shift to skip any of these and choose yourself.");
+        ImGui.Spacing();
+
+        Toggle("Show a Trade button next to your target's name in the target bar",
+            "Target a player and click it to ask them to trade. Greyed out until you're close enough.",
+            config.ShowTargetTradeButton, v => config.ShowTargetTradeButton = v);
+        Toggle("Show a Trade button next to your target's head",
+            "Same button, floating beside the player you've targeted.",
+            config.ShowHeadTradeButton, v => config.ShowHeadTradeButton = v);
+        Toggle("Show buttons next to the trade window",
+            "All gil, an Auto-confirm switch, and Log to see your past trades with that player.",
+            config.ShowTradeBar, v => config.ShowTradeBar = v);
+
+        Toggle("Fill in the full stack when adding an item to a trade",
+            "Skips the quantity box: the max is entered and OK pressed for you.",
+            config.AutoMaxQuantity, v => config.AutoMaxQuantity = v);
+        Toggle("Gil box starts at all your gil",
+            "Click your gil box in a trade and it's filled with all your gil, up to the 1,000,000 trade limit. You still press OK, since it's money.",
+            config.GilMax, v => config.GilMax = v);
+        Toggle("Answer Yes to \"Complete trade?\"",
+            "Pressing Trade finishes the trade straight away. Hold Shift when pressing Trade to see the box.",
+            config.AutoConfirmTrade, v => config.AutoConfirmTrade = v);
+        Toggle("Shift + right-click a bag item to put it in the trade",
+            "Only while a trade window is open. The full stack goes in.",
+            config.ShiftClickTrade, v => config.ShiftClickTrade = v);
+        Toggle("Shift + right-click a retainer item to take the whole stack back",
+            "Works in your retainer's inventory window.",
+            config.ShiftClickRetrieve, v => config.ShiftClickRetrieve = v);
+        Toggle("Shift + right-click a bag item to give the whole stack to your retainer",
+            "Works while your retainer's inventory window is open.",
+            config.ShiftClickEntrust, v => config.ShiftClickEntrust = v);
+        Toggle("Shift + left-click works too",
+            "Lets you use Shift + left-click for the three right-click shortcuts above.",
+            config.ShiftLeftClick, v => config.ShiftLeftClick = v);
+    }
+
+    private void Toggle(string label, string help, bool value, Action<bool> set)
+    {
+        if (ImGui.Checkbox(label, ref value))
+        {
+            set(value);
+            config.Save();
+        }
+
+        using (ImRaii.PushIndent())
+        using (ImRaii.PushColor(ImGuiCol.Text, ImGui.GetColorU32(ImGuiCol.TextDisabled)))
+            Wrapped(help);
+        ImGui.Spacing();
     }
 
     private List<TradeRecord> Filtered()

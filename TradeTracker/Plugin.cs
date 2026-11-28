@@ -19,10 +19,14 @@ public sealed class Plugin : IDalamudPlugin
     [PluginService] internal static IDataManager DataManager { get; private set; } = null!;
     [PluginService] internal static IChatGui ChatGui { get; private set; } = null!;
     [PluginService] internal static IPluginLog Log { get; private set; } = null!;
+    [PluginService] internal static IAddonLifecycle AddonLifecycle { get; private set; } = null!;
+    [PluginService] internal static IGameGui GameGui { get; private set; } = null!;
+    [PluginService] internal static IKeyState KeyState { get; private set; } = null!;
 
     private readonly WindowSystem windowSystem = new("TradeTracker");
     private readonly MainWindow mainWindow;
     private readonly TradeWatcher watcher;
+    private readonly TradeHelper helper;
 
     public Plugin()
     {
@@ -30,8 +34,12 @@ public sealed class Plugin : IDalamudPlugin
         var store = new TradeStore(PluginInterface.GetPluginConfigDirectory());
 
         watcher = new TradeWatcher(store, config);
+        helper = new TradeHelper(config);
         mainWindow = new MainWindow(store, config);
         windowSystem.AddWindow(mainWindow);
+        windowSystem.AddWindow(new TradeBar(config, helper, mainWindow));
+        windowSystem.AddWindow(new TargetTradeButton(config, helper, overHead: false));
+        windowSystem.AddWindow(new TargetTradeButton(config, helper, overHead: true));
 
         CommandManager.AddHandler(CommandName, new CommandInfo((_, _) => mainWindow.Toggle())
         {
@@ -49,5 +57,6 @@ public sealed class Plugin : IDalamudPlugin
         CommandManager.RemoveHandler(CommandName);
         windowSystem.RemoveAllWindows();
         watcher.Dispose();
+        helper.Dispose();
     }
 }
