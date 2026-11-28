@@ -96,7 +96,7 @@ public sealed unsafe class TradeHelper : IDisposable
 
     private void BagClick(AddonEvent type, AddonArgs args)
     {
-        if (!config.ShiftLeftClick || args is not AddonReceiveEventArgs e)
+        if (args is not AddonReceiveEventArgs e)
             return;
         if (!Shift || !(IsOpen("Trade") || RetainerBagOpen()))
             return;
@@ -131,11 +131,15 @@ public sealed unsafe class TradeHelper : IDisposable
         {
             data->DragDropData.MouseButtonId = 1;
             Plugin.Log.Information($"Shift + left-click in {args.AddonName} turned into a right-click");
+            leftClickMenuAt = DateTime.Now;
         }
     }
 
     private nint leftClickAddon;
     private int leftClickParam;
+
+    // Set when a Shift + left-click opened the item menu, so only that menu gets an entry picked.
+    private DateTime leftClickMenuAt = DateTime.MinValue;
 
     private void BagClickDone(AddonEvent type, AddonArgs args)
     {
@@ -154,6 +158,7 @@ public sealed unsafe class TradeHelper : IDisposable
         click.DragDropData.MouseModifier = ModifierFlag.Shift;
         var addon = (AtkUnitBase*)args.Addon.Address;
         Plugin.Log.Information($"Shift + left-click in {args.AddonName} slot {e.EventParam}: sending a right-click");
+        leftClickMenuAt = DateTime.Now;
         addon->ReceiveEvent(AtkEventType.DragDropClick, e.EventParam, (AtkEvent*)e.AtkEvent, &click);
     }
 
@@ -271,8 +276,10 @@ public sealed unsafe class TradeHelper : IDisposable
     {
         pendingMenu = 0;
         var tradeRequested = (DateTime.Now - tradeRequestAt).TotalSeconds < 2;
-        tradeRequestAt = DateTime.MinValue;
-        if (!Shift && !tradeRequested)
+        var fromLeftClick = (DateTime.Now - leftClickMenuAt).TotalSeconds < 1;
+        tradeRequestAt = leftClickMenuAt = DateTime.MinValue;
+        // A real right-click always gets the normal menu, Shift or not.
+        if (!tradeRequested && !fromLeftClick)
             return;
 
         string[] wanted;

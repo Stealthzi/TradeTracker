@@ -17,13 +17,11 @@ Each one can be switched off in the **Settings** tab of `/trades`. Hold **Shift*
 - **Trade window buttons:** a small bar beside the trade window with **All gil** (puts in all your gil and confirms), an **Auto-confirm** switch, and **Log** (your past trades with that player).
 - **All your gil:** clicking your gil box in a trade fills in all your gil, up to the 1,000,000 trade limit. You still press OK.
 - **Complete trade:** "Complete trade?" is answered Yes for you.
-- **Shift + right-click to trade:** while trading, Shift + right-click an item in your bags to put the whole stack in.
-- **Shift + right-click to retrieve:** Shift + right-click an item in your retainer's inventory to take the whole stack back.
-- **Shift + right-click to entrust:** with your retainer's inventory open, Shift + right-click an item in your bags to give them the whole stack.
+- **Shift + left-click to trade:** while trading, Shift + left-click an item in your bags to put the whole stack in.
+- **Shift + left-click to retrieve:** Shift + left-click an item in your retainer's inventory to take the whole stack back.
+- **Shift + left-click to entrust:** with your retainer's inventory open, Shift + left-click an item in your bags to give them the whole stack.
 
-Shift + left-click works the same as Shift + right-click for these.
-
-The right-click shortcuts look for the English menu wording, so they only work with the game set to English.
+The Shift + left-click shortcuts look for the English menu wording, so they only work with the game set to English.
 
 ## Install
 

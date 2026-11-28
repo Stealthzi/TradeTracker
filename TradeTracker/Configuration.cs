@@ -32,9 +32,6 @@ public sealed class Configuration : IPluginConfiguration
     /// <summary>Show the All gil / Auto-confirm / Log buttons beside the trade window.</summary>
     public bool ShowTradeBar { get; set; } = true;
 
-    /// <summary>Shift + left-click does the same as Shift + right-click on bag and retainer items.</summary>
-    public bool ShiftLeftClick { get; set; } = true;
-
     /// <summary>Show a Trade button beside your target's name in the target bar.</summary>
     public bool ShowTargetTradeButton { get; set; } = false;
 

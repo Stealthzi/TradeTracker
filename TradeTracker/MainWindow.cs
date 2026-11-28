@@ -151,18 +151,15 @@ public sealed class MainWindow : Window
         Toggle("Answer Yes to \"Complete trade?\"",
             "Pressing Trade finishes the trade straight away. Hold Shift when pressing Trade to see the box.",
             config.AutoConfirmTrade, v => config.AutoConfirmTrade = v);
-        Toggle("Shift + right-click a bag item to put it in the trade",
+        Toggle("Shift + left-click a bag item to put it in the trade",
             "Only while a trade window is open. The full stack goes in.",
             config.ShiftClickTrade, v => config.ShiftClickTrade = v);
-        Toggle("Shift + right-click a retainer item to take the whole stack back",
+        Toggle("Shift + left-click a retainer item to take the whole stack back",
             "Works in your retainer's inventory window.",
             config.ShiftClickRetrieve, v => config.ShiftClickRetrieve = v);
-        Toggle("Shift + right-click a bag item to give the whole stack to your retainer",
+        Toggle("Shift + left-click a bag item to give the whole stack to your retainer",
             "Works while your retainer's inventory window is open.",
             config.ShiftClickEntrust, v => config.ShiftClickEntrust = v);
-        Toggle("Shift + left-click works too",
-            "Lets you use Shift + left-click for the three right-click shortcuts above.",
-            config.ShiftLeftClick, v => config.ShiftLeftClick = v);
     }
 
     private void Toggle(string label, string help, bool value, Action<bool> set)
