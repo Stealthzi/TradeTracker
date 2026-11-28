@@ -21,7 +21,9 @@ Each one can be switched off in the **Settings** tab of `/trades`. Hold **Shift*
 - **Shift + left-click to retrieve:** Shift + left-click an item in your retainer's inventory to take the whole stack back.
 - **Shift + left-click to entrust:** with your retainer's inventory open, Shift + left-click an item in your bags to give them the whole stack.
 
-The Shift + left-click shortcuts look for the English menu wording, so they only work with the game set to English.
+Shift + right-click does the same as Shift + left-click for these. A plain right-click still opens the normal menu.
+
+These shortcuts look for the English menu wording, so they only work with the game set to English.
 
 ## Install
 

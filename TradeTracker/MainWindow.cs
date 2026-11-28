@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -129,7 +129,7 @@ public sealed class MainWindow : Window
 
         ImGui.Separator();
         ImGui.TextUnformatted("Shortcuts");
-        ImGui.TextWrapped("Hold Shift to skip any of these and choose yourself.");
+        ImGui.TextWrapped("Hold Shift to skip the automatic answers and choose yourself. Item shortcuts work with Shift + left-click or Shift + right-click; a plain right-click still opens the normal menu.");
         ImGui.Spacing();
 
         Toggle("Show a Trade button next to your target's name in the target bar",

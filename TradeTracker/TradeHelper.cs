@@ -278,8 +278,8 @@ public sealed unsafe class TradeHelper : IDisposable
         var tradeRequested = (DateTime.Now - tradeRequestAt).TotalSeconds < 2;
         var fromLeftClick = (DateTime.Now - leftClickMenuAt).TotalSeconds < 1;
         tradeRequestAt = leftClickMenuAt = DateTime.MinValue;
-        // A real right-click always gets the normal menu, Shift or not.
-        if (!tradeRequested && !fromLeftClick)
+        // Without Shift, right-click always gets the normal menu.
+        if (!tradeRequested && !fromLeftClick && !Shift)
             return;
 
         string[] wanted;
