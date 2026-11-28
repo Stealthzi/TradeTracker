@@ -87,6 +87,7 @@ public sealed unsafe class TradeHelper : IDisposable
         "InventoryGrid0", "InventoryGrid1", "InventoryGrid2", "InventoryGrid3", "InventoryCrystalGrid",
         "RetainerGrid", "RetainerGrid0", "RetainerGrid1", "RetainerGrid2", "RetainerGrid3", "RetainerGrid4",
         "RetainerCrystalGrid",
+        "Inventory", "InventoryLarge", "InventoryExpansion", "InventoryRetainer", "InventoryRetainerLarge",
     ];
 
     // ---- Shift + left-click: turned into a right-click, so the menu shortcuts below pick the entry ----
@@ -95,17 +96,33 @@ public sealed unsafe class TradeHelper : IDisposable
     {
         if (!config.ShiftLeftClick || args is not AddonReceiveEventArgs e)
             return;
-        if (e.AtkEventType != Dalamud.Game.Addon.Events.AddonEventType.DragDropClick || e.AtkEventData == 0)
-            return;
         if (!Shift || !(IsOpen("Trade") || RetainerBagOpen()))
             return;
 
         var data = (AtkEventData*)e.AtkEventData;
+        var isDragDrop = e.AtkEventType is >= Dalamud.Game.Addon.Events.AddonEventType.DragDropBegin
+            and <= Dalamud.Game.Addon.Events.AddonEventType.DragDropClick;
+
+        // Temporary: shows which window and event a Shift + click arrives as, to find the right one.
+        if (e.AtkEventType is not (Dalamud.Game.Addon.Events.AddonEventType.DragDropRollOver
+                or Dalamud.Game.Addon.Events.AddonEventType.DragDropRollOut
+                or Dalamud.Game.Addon.Events.AddonEventType.MouseOver
+                or Dalamud.Game.Addon.Events.AddonEventType.MouseOut
+                or Dalamud.Game.Addon.Events.AddonEventType.MouseMove))
+        {
+            Plugin.Log.Information(
+                $"Shift click: {args.AddonName} {e.AtkEventType} param={e.EventParam}"
+                + (isDragDrop && data != null ? $" button={data->DragDropData.MouseButtonId} mod={data->DragDropData.MouseModifier}" : string.Empty));
+        }
+
+        if (e.AtkEventType != Dalamud.Game.Addon.Events.AddonEventType.DragDropClick || data == null)
+            return;
         if (data->DragDropData.MouseButtonId != 0)
             return;
 
         data->DragDropData.MouseButtonId = 1;
-        Plugin.Log.Debug($"Shift + left-click in {args.AddonName} turned into a right-click");
+        data->DragDropData.MouseModifier &= ~ModifierFlag.Shift;
+        Plugin.Log.Information($"Shift + left-click in {args.AddonName} turned into a right-click");
     }
 
     private static bool Shift => Plugin.KeyState[VirtualKey.SHIFT];
