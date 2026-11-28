@@ -242,8 +242,12 @@ public sealed unsafe class TradeHelper : IDisposable
         {
             var agent = AgentInventoryContext.Instance();
             if (agent == null || agent->TargetInventorySlot == null)
+            {
+                Plugin.Log.Information($"Shift menu: no item slot (agent {(agent == null ? "missing" : "has no slot")})");
                 return;
+            }
             bag = agent->TargetInventorySlot->Container;
+            Plugin.Log.Information($"Shift menu: item in {bag} slot {agent->TargetInventorySlot->Slot}, trade open {IsOpen("Trade")}, retainer open {RetainerBagOpen()}");
         }
 
         if (tradeRequested)
@@ -257,11 +261,17 @@ public sealed unsafe class TradeHelper : IDisposable
             // Whole stack first; "Retrieve Quantity" gets the max filled in anyway.
             wanted = ["Retrieve All from Stack", "Retrieve from Retainer", "Retrieve", "Retrieve Quantity"];
         else
+        {
+            Plugin.Log.Information("Shift menu: no shortcut for this item here");
             return;
+        }
 
         var addon = (AtkUnitBase*)args.Addon.Address;
         if (addon == null || addon->AtkValuesCount < 9)
+        {
+            Plugin.Log.Information($"Shift menu: menu too short ({(addon == null ? 0 : addon->AtkValuesCount)} values)");
             return;
+        }
 
         // Menu layout: AtkValues[0] is the entry count, entry texts start at AtkValues[8].
         var count = (int)addon->AtkValues[0].UInt;
