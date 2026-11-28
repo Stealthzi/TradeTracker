@@ -48,12 +48,14 @@ public sealed class Plugin : IDalamudPlugin
 
         PluginInterface.UiBuilder.Draw += windowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi += mainWindow.Toggle;
+        PluginInterface.UiBuilder.OpenConfigUi += mainWindow.ShowSettings;
     }
 
     public void Dispose()
     {
         PluginInterface.UiBuilder.Draw -= windowSystem.Draw;
         PluginInterface.UiBuilder.OpenMainUi -= mainWindow.Toggle;
+        PluginInterface.UiBuilder.OpenConfigUi -= mainWindow.ShowSettings;
         CommandManager.RemoveHandler(CommandName);
         windowSystem.RemoveAllWindows();
         watcher.Dispose();

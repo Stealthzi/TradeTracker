@@ -98,15 +98,37 @@ public sealed class MainWindow : Window
             ImGui.EndTabItem();
         }
 
-        using (var tab = ImRaii.TabItem("Shortcuts"))
+        var settingsFlags = jumpToSettings ? ImGuiTabItemFlags.SetSelected : ImGuiTabItemFlags.None;
+        jumpToSettings = false;
+        if (ImGui.BeginTabItem("Settings", settingsFlags))
         {
-            if (tab)
-                DrawShortcuts();
+            using (var child = ImRaii.Child("##settings"))
+            {
+                if (child)
+                    DrawSettings();
+            }
+            ImGui.EndTabItem();
         }
     }
 
-    private void DrawShortcuts()
+    private bool jumpToSettings;
+
+    /// <summary>Opens the window on the Settings tab.</summary>
+    public void ShowSettings()
     {
+        jumpToSettings = true;
+        IsOpen = true;
+        BringToFront();
+    }
+
+    private void DrawSettings()
+    {
+        Toggle("Announce trades in chat",
+            "A one-line message in chat after each trade is logged.",
+            config.PrintToChat, v => config.PrintToChat = v);
+
+        ImGui.Separator();
+        ImGui.TextUnformatted("Shortcuts");
         ImGui.TextWrapped("Hold Shift to skip any of these and choose yourself.");
         ImGui.Spacing();
 
@@ -187,14 +209,6 @@ public sealed class MainWindow : Window
         {
             var path = store.ExportCsv();
             Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = true });
-        }
-
-        ImGui.SameLine();
-        var print = config.PrintToChat;
-        if (ImGui.Checkbox("Announce trades in chat", ref print))
-        {
-            config.PrintToChat = print;
-            config.Save();
         }
 
         var people = trades.Select(t => t.PartnerKey).Distinct().Count();

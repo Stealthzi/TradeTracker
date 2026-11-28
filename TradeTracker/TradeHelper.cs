@@ -73,11 +73,13 @@ public sealed unsafe class TradeHelper : IDisposable
         lifecycle.RegisterListener(AddonEvent.PostUpdate, ["InputNumeric", "SelectYesno", "ContextMenu"], Update);
         lifecycle.RegisterListener(AddonEvent.PreFinalize, ["InputNumeric", "SelectYesno", "ContextMenu"], Closing);
         lifecycle.RegisterListener(AddonEvent.PreReceiveEvent, BagGrids, BagClick);
+        lifecycle.RegisterListener(AddonEvent.PostReceiveEvent, BagGrids, BagClickDone);
+        lifecycle.RegisterListener(AddonEvent.PostSetup, AnySetup);
     }
 
     public void Dispose()
     {
-        Plugin.AddonLifecycle.UnregisterListener(NumericSetup, YesnoSetup, MenuSetup, Update, Closing, BagClick);
+        Plugin.AddonLifecycle.UnregisterListener(NumericSetup, YesnoSetup, MenuSetup, Update, Closing, BagClick, BagClickDone, AnySetup);
     }
 
     // The windows that hold the item slots of your bags and your retainer's bags.
@@ -115,14 +117,51 @@ public sealed unsafe class TradeHelper : IDisposable
                 + (isDragDrop && data != null ? $" button={data->DragDropData.MouseButtonId} mod={data->DragDropData.MouseModifier}" : string.Empty));
         }
 
-        if (e.AtkEventType != Dalamud.Game.Addon.Events.AddonEventType.DragDropClick || data == null)
-            return;
-        if (data->DragDropData.MouseButtonId != 0)
+        if (data == null || !isDragDrop || data->DragDropData.MouseButtonId != 0)
             return;
 
-        data->DragDropData.MouseButtonId = 1;
-        data->DragDropData.MouseModifier &= ~ModifierFlag.Shift;
-        Plugin.Log.Information($"Shift + left-click in {args.AddonName} turned into a right-click");
+        // A left-click on an item starts a drag: remember where, and when it's let go on the same
+        // slot, send the game a right-click there instead (see BagClickDone).
+        if (e.AtkEventType == Dalamud.Game.Addon.Events.AddonEventType.DragDropBegin)
+        {
+            leftClickAddon = args.Addon.Address;
+            leftClickParam = e.EventParam;
+        }
+        else if (e.AtkEventType == Dalamud.Game.Addon.Events.AddonEventType.DragDropClick)
+        {
+            data->DragDropData.MouseButtonId = 1;
+            Plugin.Log.Information($"Shift + left-click in {args.AddonName} turned into a right-click");
+        }
+    }
+
+    private nint leftClickAddon;
+    private int leftClickParam;
+
+    private void BagClickDone(AddonEvent type, AddonArgs args)
+    {
+        if (args is not AddonReceiveEventArgs e
+            || e.AtkEventType != Dalamud.Game.Addon.Events.AddonEventType.DragDropEnd
+            || leftClickAddon == 0)
+            return;
+
+        var sameSlot = leftClickAddon == args.Addon.Address && leftClickParam == e.EventParam;
+        leftClickAddon = 0;
+        if (!sameSlot || e.AtkEventData == 0 || !Shift)
+            return;
+
+        var click = *(AtkEventData*)e.AtkEventData;
+        click.DragDropData.MouseButtonId = 1;
+        click.DragDropData.MouseModifier = ModifierFlag.Shift;
+        var addon = (AtkUnitBase*)args.Addon.Address;
+        Plugin.Log.Information($"Shift + left-click in {args.AddonName} slot {e.EventParam}: sending a right-click");
+        addon->ReceiveEvent(AtkEventType.DragDropClick, e.EventParam, (AtkEvent*)e.AtkEvent, &click);
+    }
+
+    // Temporary: names every window that opens while Shift is held, to find the item menu.
+    private void AnySetup(AddonEvent type, AddonArgs args)
+    {
+        if (Shift)
+            Plugin.Log.Information($"Shift held, window opened: {args.AddonName}");
     }
 
     private static bool Shift => Plugin.KeyState[VirtualKey.SHIFT];

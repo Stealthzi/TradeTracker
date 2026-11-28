@@ -1,4 +1,4 @@
-# Trade Tracker
+﻿# Trade Tracker
 
 A Dalamud plugin for FFXIV that keeps a log of every player-to-player trade: who it was with, their world, gil given and received, and the items that changed hands.
 
@@ -10,7 +10,7 @@ A Dalamud plugin for FFXIV that keeps a log of every player-to-player trade: who
 
 ## Shortcuts
 
-Each one can be switched off in the **Shortcuts** tab of `/trades`. Hold **Shift** to skip any of them and choose yourself.
+Each one can be switched off in the **Settings** tab of `/trades`. Hold **Shift** to skip any of them and choose yourself.
 
 - **Full stack:** adding an item to a trade fills in the max and presses OK, so the quantity box never stops you.
 - **Trade button on your target** (off by default): target a player and a **Trade** button appears next to their name in the target bar, beside their head, or both. Click it to ask them to trade.
